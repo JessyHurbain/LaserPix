@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LASERCUT — Optimiseur d'images pour découpeuse laser</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- TUTORIAL OVERLAY -->
+<div class="tut" id="tut">
+  <div class="tut-box">
+    <div class="tut-head">
+      <h2>// GUIDE D'UTILISATION</h2>
+      <button class="tut-close" onclick="closeTutorial()">✕</button>
+    </div>
+    <div class="tut-steps">
+      <div class="tut-step"><div class="tut-num">1</div><div class="tut-txt"><h3>Chargez votre image</h3><p>Glissez-déposez ou cliquez la zone de dépôt. JPG, PNG, BMP et WEBP sont acceptés.</p></div></div>
+      <div class="tut-step"><div class="tut-num">2</div><div class="tut-txt"><h3>Choisissez votre matériau</h3><p>Sélectionnez le matériau gravé. Les paramètres (contraste, puissance, DPI) se règlent automatiquement.</p></div></div>
+      <div class="tut-step"><div class="tut-num">3</div><div class="tut-txt"><h3>Affinez les réglages</h3><p>Ajustez le tramage, le seuil noir, et les options. La prévisualisation se met à jour en temps réel.</p></div></div>
+      <div class="tut-step"><div class="tut-num">4</div><div class="tut-txt"><h3>Comparez &amp; analysez</h3><p>Utilisez le curseur de comparaison glissant, la loupe de zoom, et l'histogramme pour valider le résultat.</p></div></div>
+      <div class="tut-step"><div class="tut-num">5</div><div class="tut-txt"><h3>Sauvegardez vos préréglages</h3><p>Cliquez "Sauvegarder préréglage" pour mémoriser vos paramètres favoris et les réutiliser.</p></div></div>
+      <div class="tut-step"><div class="tut-num">6</div><div class="tut-txt"><h3>Exportez</h3><p>Cliquez "Optimiser" puis "Export" pour télécharger l'image prête pour votre découpeuse laser.</p></div></div>
+    </div>
+    <div class="tut-foot"><button class="tut-btn" onclick="closeTutorial()">COMPRIS</button></div>
+  </div>
+</div>
+
+<!-- SAVE PRESET MODAL -->
+<div class="save-modal" id="saveModal">
+  <div class="save-box">
+    <h3>SAUVEGARDER PRÉRÉGLAGE</h3>
+    <input type="text" id="presetNameInput" placeholder="Nom du préréglage...">
+    <div class="save-box-btns">
+      <button class="save-cancel" onclick="closeSaveModal()">Annuler</button>
+      <button class="save-confirm" onclick="confirmSavePreset()">SAUVEGARDER</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <svg class="logo-mark" width="26" height="26" viewBox="0 0 28 28" fill="none">
+      <rect x=".5" y=".5" width="27" height="27" stroke="#e85d00" stroke-width="1"/>
+      <line x1="14" y1="0" x2="14" y2="7" stroke="#e85d00" stroke-width="1.5"/>
+      <circle cx="14" cy="14" r="4" fill="#e85d00" opacity=".7"/>
+      <circle cx="14" cy="14" r="1.5" fill="#e85d00"/>
+      <line x1="0" y1="14" x2="9" y2="14" stroke="#e85d00" stroke-width=".5" opacity=".4"/>
+      <line x1="19" y1="14" x2="28" y2="14" stroke="#e85d00" stroke-width=".5" opacity=".4"/>
+    </svg>
+    <span class="logo">LASER<b>CUT</b></span>
+    <span class="badge">v3.0</span>
+    <div class="topbtns">
+      <button class="tbtn" id="themeBtn" onclick="toggleTheme(this)">☀ Thème clair</button>
+      <button class="tbtn" onclick="openTutorial()">? Tutoriel</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- SETTINGS PANEL -->
+    <aside class="panel" id="settingsPanel">
+      <div class="ph"><div class="ph-dot"></div><span class="ph-title">Paramètres</span></div>
+
+      <!-- PRESETS -->
+      <div class="sg">
+        <div class="sl">Préréglages</div>
+        <div class="preset-row" id="presetRow">
+          <button class="preset-btn active" onclick="loadPreset('default',this)">Défaut</button>
+          <button class="preset-btn" onclick="loadPreset('gravure_fine',this)">Gravure fine</button>
+          <button class="preset-btn" onclick="loadPreset('decoupe',this)">Découpe</button>
+        </div>
+        <button class="preset-save" onclick="openSaveModal()">+ Sauvegarder préréglage</button>
+      </div>
+
+      <!-- MATERIAL -->
+      <div class="sg">
+        <div class="sl">Matériau</div>
+        <div class="mat-grid">
+          <button class="mat-btn active" onclick="setMat('wood',this)"><span class="mat-icon">🪵</span>Bois</button>
+          <button class="mat-btn" onclick="setMat('acrylic',this)"><span class="mat-icon">💎</span>Acryl.</button>
+          <button class="mat-btn" onclick="setMat('leather',this)"><span class="mat-icon">🟤</span>Cuir</button>
+          <button class="mat-btn" onclick="setMat('metal',this)"><span class="mat-icon">⚙️</span>Métal</button>
+          <button class="mat-btn" onclick="setMat('cardboard',this)"><span class="mat-icon">📦</span>Carton</button>
+          <button class="mat-btn" onclick="setMat('fabric',this)"><span class="mat-icon">🧵</span>Tissu</button>
+          <button class="mat-btn" onclick="setMat('stone',this)"><span class="mat-icon">🪨</span>Pierre</button>
+          <button class="mat-btn" onclick="setMat('glass',this)"><span class="mat-icon">🫙</span>Verre</button>
+        </div>
+      </div>
+      <div class="mat-info on" id="matInfo">
+        <strong id="matName">BOIS</strong>
+        <span id="matDesc">Contraste élevé. Floyd-Steinberg optimal.</span>
+      </div>
+
+      <!-- MODE -->
+      <div class="sg">
+        <div class="sl">Mode sortie</div>
+        <div class="mode-row">
+          <button class="mode-btn active" onclick="setMode('bw',this)">N&amp;B</button>
+          <button class="mode-btn" onclick="setMode('gray',this)">Gris</button>
+          <button class="mode-btn" onclick="setMode('color',this)">Couleur</button>
+        </div>
+      </div>
+
+      <!-- DITHERING -->
+      <div class="sg">
+        <div class="sl">Tramage</div>
+        <select id="dith" onchange="debPrev()">
+          <option value="floyd">Floyd-Steinberg</option>
+          <option value="atkinson">Atkinson</option>
+          <option value="stucki">Stucki</option>
+          <option value="threshold">Seuillage simple</option>
+          <option value="ordered">Tramage ordonné</option>
+          <option value="halftone">Demi-teintes</option>
+        </select>
+      </div>
+
+      <!-- IMAGE ADJUSTMENTS -->
+      <div class="sg">
+        <div class="sl">Image</div>
+        <div class="srow"><div class="stop"><span class="n">Luminosité</span><span class="v" id="bv">0</span></div><input type="range" id="bright" min="-100" max="100" value="0" step="1" oninput="sv('bv',this.value);debPrev()"></div>
+        <div class="srow"><div class="stop"><span class="n">Contraste</span><span class="v" id="cv">30</span></div><input type="range" id="cont" min="-100" max="100" value="30" step="1" oninput="sv('cv',this.value);debPrev()"></div>
+        <div class="srow"><div class="stop"><span class="n">Netteté</span><span class="v" id="nv">0</span></div><input type="range" id="sharp" min="0" max="100" value="0" step="1" oninput="sv('nv',this.value);debPrev()"></div>
+        <div class="srow"><div class="stop"><span class="n">Seuil noir</span><span class="v" id="tv">128</span></div><input type="range" id="thresh" min="0" max="255" value="128" step="1" oninput="sv('tv',this.value);debPrev()"></div>
+        <div class="srow"><div class="stop"><span class="n">DPI</span><span class="v" id="dv">300</span></div><input type="range" id="dpi" min="72" max="600" value="300" step="1" oninput="sv('dv',this.value)"></div>
+      </div>
+
+      <!-- LASER PARAMS -->
+      <div class="sg">
+        <div class="sl">Laser</div>
+        <div class="srow"><div class="stop"><span class="n">Puissance %</span><span class="v" id="pv">70</span></div><input type="range" id="power" min="10" max="100" value="70" step="1" oninput="sv('pv',this.value)"></div>
+        <div class="srow"><div class="stop"><span class="n">Vitesse %</span><span class="v" id="spv">40</span></div><input type="range" id="speed" min="1" max="100" value="40" step="1" oninput="sv('spv',this.value)"></div>
+      </div>
+
+      <!-- OPTIONS -->
+      <div class="sg">
+        <div class="sl">Options</div>
+        <div class="cr" onclick="tog('ci')"><div class="cb" id="ci"></div><span class="cl">Inverser (miroir laser)</span></div>
+        <div class="cr" onclick="tog('ce')"><div class="cb" id="ce"></div><span class="cl">Renforcement contours</span></div>
+        <div class="cr" onclick="tog('cn')"><div class="cb" id="cn"></div><span class="cl">Réduction du bruit</span></div>
+        <div class="cr" onclick="tog('cp');applyProfile()"><div class="cb on" id="cp"></div><span class="cl">Profil matériau auto</span></div>
+      </div>
+
+      <!-- EXPORT FORMAT -->
+      <div class="sg">
+        <div class="sl">Export</div>
+        <select id="efmt">
+          <option value="png">PNG (recommandé)</option>
+          <option value="jpg">JPEG</option>
+          <option value="bmp">BMP</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- WORKSPACE -->
+    <main class="panel workspace">
+      <div class="ph"><div class="ph-dot"></div><span class="ph-title">Espace de travail</span></div>
+
+      <!-- DROP ZONE -->
+      <div class="drop-z" id="dz">
+        <input type="file" accept="image/*" onchange="loadFile(event)" id="fileInput">
+        <div class="drop-ico">⬡</div>
+        <div class="drop-txt">Glisser une image ici</div>
+        <div class="drop-sub">ou cliquer — JPG, PNG, BMP, WEBP</div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs" id="wsTabs" style="display:none">
+        <button class="tab active" onclick="showTab('compare',this)">Comparaison</button>
+        <button class="tab" onclick="showTab('zoom',this)">Loupe</button>
+        <button class="tab" onclick="showTab('histo',this)">Histogramme</button>
+      </div>
+
+      <!-- COMPARE VIEW -->
+      <div class="view on" id="viewCompare">
+        <div class="compare-wrap" id="cmpWrap"
+          onmousedown="cmpDown=true"
+          onmouseup="cmpDown=false"
+          onmouseleave="cmpDown=false"
+          onmousemove="moveCmp(event)"
+          ontouchstart="cmpDown=true"
+          ontouchend="cmpDown=false"
+          ontouchmove="moveCmpT(event)">
+          <div class="compare-orig"><img id="origImg" alt="Original"></div>
+          <div class="compare-opt" id="cmpOpt"><canvas id="oc"></canvas></div>
+          <div class="compare-divider" id="cmpDiv"></div>
+          <div class="compare-handle" id="cmpHandle">⇔</div>
+          <div class="compare-labels">
+            <span class="compare-lbl">ORIGINAL</span>
+            <span class="compare-lbl">OPTIMISÉ</span>
+          </div>
+          <div class="scan-line" id="scanLine"></div>
+        </div>
+      </div>
+
+      <!-- ZOOM VIEW -->
+      <div class="view" id="viewZoom">
+        <div class="zoom-wrap" id="zoomWrap"
+          onmousemove="moveLoupe(event)"
+          onmouseenter="showLoupe(true)"
+          onmouseleave="showLoupe(false)">
+          <canvas id="zc" class="zoom-canvas"></canvas>
+          <div class="loupe" id="loupe"><canvas id="lc"></canvas></div>
+          <div class="zoom-hint">Survolez pour zoomer ×4</div>
+        </div>
+      </div>
+
+      <!-- HISTOGRAM VIEW -->
+      <div class="view" id="viewHisto">
+        <div class="histo-wrap">
+          <div class="histo-channels">
+            <button class="hch on" onclick="setHCh('lum',this)">Luminance</button>
+            <button class="hch" onclick="setHCh('r',this)">Rouge</button>
+            <button class="hch" onclick="setHCh('g',this)">Vert</button>
+            <button class="hch" onclick="setHCh('b',this)">Bleu</button>
+          </div>
+          <canvas class="histo-canvas" id="hc" height="80"></canvas>
+          <div class="histo-labels">
+            <span>0 (noir)</span><span>128 (gris)</span><span>255 (blanc)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-row" id="statsRow" style="display:none">
+        <div class="stat"><span class="sv" id="sw">—</span><span class="sk">Largeur</span></div>
+        <div class="stat"><span class="sv" id="sh">—</span><span class="sk">Hauteur</span></div>
+        <div class="stat"><span class="sv" id="sf">—</span><span class="sk">Taille</span></div>
+        <div class="stat"><span class="sv" id="sc">—</span><span class="sk">Compr.</span></div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="prog-wrap" id="pw"><div class="prog" id="pb"></div></div>
+
+      <!-- ACTIONS -->
+      <div class="act">
+        <button class="btn-p" id="procBtn" onclick="processImg()" disabled>OPTIMISER</button>
+        <button class="btn-s" onclick="resetAll()">↺ Reset</button>
+        <button class="btn-s" id="dlBtn" onclick="dlImg()" style="display:none">↓ Export</button>
+      </div>
+
+      <!-- STATUS LINE -->
+      <div class="stline">
+        <div class="sdot" id="sdot"></div>
+        <span id="stxt">En attente d'une image...</span>
+      </div>
+    </main>
+
+  </div>
+
+  <footer class="footer">
+    <span>LASERCUT v3.0 — Traitement 100% local, aucune donnée envoyée</span>
+    <span>© 2025 — Privacy First</span>
+  </footer>
+
+</div>
+
+<script src="js/materials.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/processing.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
